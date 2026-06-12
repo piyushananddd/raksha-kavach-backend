@@ -4,7 +4,7 @@ const bodyParser = require('body-parser');
 const fs = require("fs");
 
 const app = express();
-const PORT = 3000; // Aapka local server port
+const PORT = process.env.PORT || 3000;// Aapka local server port
 
 // Middleware
 app.use(cors());
@@ -37,12 +37,14 @@ let latestSensorData = {
     sosCount: savedData.sosCount || 0,
     status: "Waiting for ESP32...",
     sosTriggered: false,
-    lastHumanUpdate: Date.now()
+    lastHumanUpdate: Date.now(),
+lastEspUpdate: Date.now()
 
 };
 
 // 1. API Endpoint: Jaha ESP32 data POST karega
 app.post('/api/sensor-data', (req, res) => {
+    latestSensorData.lastEspUpdate = Date.now();
     const { ldr1, ldr2, vehicleCount } = req.body;
 
     if (
@@ -133,12 +135,17 @@ app.post('/api/toggle-sos', (req, res) => {
 setInterval(() => {
     const now = Date.now();
 
+    // Human detector timeout
     if (now - latestSensorData.lastHumanUpdate > 5000) {
         latestSensorData.humanCount = 0;
+    }
+
+    // ESP timeout
+    if (now - latestSensorData.lastEspUpdate > 10000) {
         latestSensorData.vehicleCount = 0;
-        latestSensorData.ldrValue = 0;
         latestSensorData.status = "Waiting for ESP32...";
     }
+
 }, 1000);
 // Server Start
 app.listen(PORT, () => {
