@@ -32,6 +32,8 @@ try {
 
 let latestSensorData = {
     ldrValue: 0,
+     ldr1: 0,
+    ldr2: 0,
     vehicleCount: 0,
     humanCount: 0,
     sosCount: savedData.sosCount || 0,
@@ -57,6 +59,7 @@ app.post('/api/sensor-data', (req, res) => {
 
     latestSensorData.ldr1 = ldr1;
     latestSensorData.ldr2 = ldr2;
+    latestSensorData.ldrValue = Math.min(ldr1, ldr2);
     latestSensorData.vehicleCount = vehicleCount;
 
     // Safety Logic: Agar light kam hai (LDR low) aur gaadi paas hai (Distance low)
